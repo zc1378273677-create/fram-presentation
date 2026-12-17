@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>铁电存储器 FRAM 的前世今生 | 半导体存储器课堂汇报</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-chip">FRAM // 1T-1C</span>
+        <span>FRAM 铁电存储器</span>
+      </div>
+
+      <nav class="chapter-nav" id="chapterNav" aria-label="章节导航">
+        <button class="chapter-pill active" data-goto="0">开场悬念</button>
+        <button class="chapter-pill" data-goto="2">前世今生</button>
+        <button class="chapter-pill" data-goto="3">电滞与1T1C</button>
+        <button class="chapter-pill" data-goto="6">HZO前沿</button>
+        <button class="chapter-pill" data-goto="7">电表应用</button>
+        <button class="chapter-pill" data-goto="8">实物揭晓</button>
+        <button class="chapter-pill" data-goto="10">核心论文</button>
+        <button class="chapter-pill" data-goto="11">🧧 课堂抽奖</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="demo-badge" id="globalDemoBadge" title="开场写入 DEMO.TXT 的课堂验证数字">
+          <span>DEMO.TXT:</span>
+          <strong id="globalDemoVal">--</strong>
+        </div>
+        <button class="icon-btn" id="btnNotes" title="演讲者提词 (快捷键 N)">📝 提词 <kbd>N</kbd></button>
+        <button class="icon-btn" id="btnOverview" title="页面总览 (快捷键 G)">⊞ 总览 <kbd>G</kbd></button>
+        <button class="icon-btn" id="btnFullscreen" title="全屏演示 (快捷键 F)">⛶ 全屏 <kbd>F</kbd></button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="deck-stage" id="deckStage">
+
+      <!-- SLIDE 1: Hero -->
+      <section class="slide active" data-title="封面：铁电存储器 FRAM">
+        <div class="slide-inner">
+          <div class="hero-layout">
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="eyebrow">半导体存储器课程汇报 · 交互式网页讲义</div>
+              <h1 class="hero-title">
+                铁电存储器 <span style="color:var(--accent-mint-bright);">FRAM</span><br />
+                的前世今生
+              </h1>
+              <p class="slide-subtitle" style="font-size:17px; color:#cbd5e1;">
+                从 1921 年的一瓶罗谢尔盐，到先进制程 <span style="font-family:var(--font-mono); color:var(--accent-mint);">HZO</span> 阵列，<br />
+                再到我们亲手焊接的一只「写不坏」的 <strong style="color:#fcd34d;">8 KB 铁电 U 盘</strong>（系统显示 30 KB）。
+              </p>
+
+              <div class="hero-kpis">
+                <div class="kpi-box">
+                  <div class="kpi-val">10¹²+</div>
+                  <div class="kpi-label">单字节擦写耐久度</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-val">~30 ns</div>
+                  <div class="kpi-label">铁电电容翻转速度</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-val">8 KB</div>
+                  <div class="kpi-label">实焊物理容量 (卷显 30 KB)</div>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); font-size:13px; color:#cbd5e1;">
+                <span class="tag">小组成员与分工</span>
+                <span>🎙 演讲：<strong style="color:#fcd34d;">张冲</strong></span>
+                <span style="color:var(--text-dim);">|</span>
+                <span>🎨 PPT 文案制作：<strong style="color:#fcd34d;">唐石超</strong></span>
+                <span style="color:var(--text-dim);">|</span>
+                <span>🧧 5元 API 奖品提供：<strong style="color:#fcd34d;">刘家诚、黄佳俊</strong></span>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:2px;">
+                <button class="btn btn-primary" onclick="goToSlide(1)">开始演讲：8 KB 能干嘛？ →</button>
+                <button class="btn btn-gold" onclick="goToSlide(11)">直达压轴课堂抽奖 🧧</button>
+              </div>
+            </div>
+
+            <div class="card card-highlight" style="padding:16px;">
+              <div class="photo-frame" style="height:340px;">
+                <img id="heroPcbImg" src="assets/cover_pcb.png" alt="FRAM 铁电 U 盘实物" />
+                <div class="photo-caption">
+                  <span id="heroPcbCaption">开源作者大尾巴《FRAM 铁电 U 盘》(CH331A + RC256V)</span>
+                  <span class="tag">OSHWHub</span>
+                </div>
+              </div>
+              <div class="pcb-switcher">
+                <button class="btn btn-primary" id="btnShowCoverPcb" style="flex:1; font-size:12px;">开源参考版 (RC256V)</button>
+                <button class="btn btn-ghost" id="btnShowOurPcb" style="flex:1; font-size:12px;">小组手焊复刻版 (RC64V)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 8 KB (30 KB Volume) Hook & Live Write -->
+      <section class="slide" data-title="开场悬念：8 KB U 盘能干嘛？">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">01 / 开场实验与悬念</div>
+              <h2 class="slide-title">电脑显示 <span style="color:#fcd34d; font-family:var(--font-mono);">30.0 KB</span>（实焊仅 <span style="color:var(--accent-mint-bright); font-family:var(--font-mono);">8 KB</span>），这只 U 盘能干嘛？</h2>
+            </div>
+            <span class="tag gold">互动悬念 · 结尾揭晓</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- Left: Capacity Intuition -->
+            <div class="card">
+              <div class="card-title">📦 8 KB（卷显 30 KB）在今天到底有多小？</div>
+              <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid var(--border-subtle);">
+                <img src="assets/win_30kb.png" alt="Windows 显示 28.0 KB 可用，共 30.0 KB" style="width:100%; max-width:390px; display:block; margin:auto;" />
+              </div>
+              <div class="capacity-bars">
+                <div class="cap-row">
+                  <div class="cap-head"><span>1 张手机随手拍照片 (~4 MB)</span><span style="color:var(--accent-rose);">塞不下 (差 512 倍)</span></div>
+                  <div class="cap-track"><div class="cap-fill" style="width:100%; background:var(--accent-rose);"></div></div>
+                </div>
+                <div class="cap-row">
+                  <div class="cap-head"><span>1 首 MP3 歌曲 (~4.5 MB)</span><span style="color:var(--accent-rose);">塞不下 (差 576 倍)</span></div>
+                  <div class="cap-track"><div class="cap-fill" style="width:100%; background:#f97316;"></div></div>
+                </div>
+                <div class="cap-row">
+                  <div class="cap-head"><span>我们的 FRAM U 盘 (物理 8 KB / 64 Kbit)</span><span style="color:var(--accent-mint-bright);">≈ 2,700~4,000 个汉字</span></div>
+                  <div class="cap-track"><div class="cap-fill" style="width:8%; background:var(--accent-mint);"></div></div>
+                </div>
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:rgba(245,158,11,0.1); border:1px dashed rgba(245,158,11,0.4); font-size:13px; color:#fde68a;">
+                💡 <strong>课堂提问（先留悬念）：</strong>连半首歌百分之一都放不下的 <strong>8 KB</strong>，除了存几个数字和测芯片，还能用来干嘛？<br />
+                <span style="color:var(--text-muted);">提示：讲完原理后我们会揭晓两个意想不到的答案——而且它还是今天<strong>课堂抽奖的奖品本体</strong>！</span>
+              </div>
+            </div>
+
+            <!-- Right: Live Classroom Blackboard -->
+            <div class="card card-highlight">
+              <div class="card-title">✍️ 现场掉电验证：请同学报一个两位数</div>
+              <p style="font-size:13.5px; color:var(--text-muted); line-height:1.55;">
+                1. 请一位同学随机报一个两位数（例如 <code style="color:#fcd34d;">42</code>），录入下方「网页黑板」；<br />
+                2. 我们同步把它写进手里的实物 U 盘根目录 <code style="color:var(--accent-mint-bright);">DEMO.TXT</code>，保存后<strong>安全弹出并拔下</strong>放在讲台上；<br />
+                3. 讲完 FRAM 原理后，我们当场插回电脑核对！
+              </p>
+
+              <div class="demo-input-row">
+                <input type="text" maxlength="4" id="demoNumberInput" class="demo-input" placeholder="42" />
+                <button class="btn btn-primary" id="btnSaveDemo">写入网页黑板 &amp; 锁定</button>
+                <button class="btn btn-ghost" id="btnRandomDemo">随机生成</button>
+              </div>
+
+              <div class="terminal-preview" id="demoTerminal">
+                <div>I:\&gt; type DEMO.TXT</div>
+                <div style="color:#94a3b8;">[等待同学报数…] 请输入数字并锁定，稍后在 Slide 9 揭晓核对。</div>
+              </div>
+
+              <div style="font-size:12px; color:var(--text-muted); margin-top:auto;">
+                ⚙️ 注：开源版 V1.2 带物理写保护，按住板载微动开关插入 USB 即可解除写保护。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: History Timeline -->
+      <section class="slide" data-title="前世今生：百年铁电演进史">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">02 / 百年演进时间轴（点击年份切换详情）</div>
+              <h2 class="slide-title">从一瓶盐到先进制程存储芯片</h2>
+            </div>
+            <span class="tag">1921 → 2023</span>
+          </div>
+
+          <div class="timeline-nodes" id="timelineNodes">
+            <button class="tl-node active" data-idx="0">
+              <div class="tl-year">1921</div>
+              <div class="tl-title">罗谢尔盐电滞发现</div>
+              <div class="tl-sub">Valasek · Phys. Rev.</div>
+            </button>
+            <button class="tl-node" data-idx="1">
+              <div class="tl-year">1989</div>
+              <div class="tl-title">铁电薄膜存储构想</div>
+              <div class="tl-sub">Scott &amp; Paz de Araujo · Science</div>
+            </button>
+            <button class="tl-node" data-idx="2">
+              <div class="tl-year">1999</div>
+              <div class="tl-title">商用 FRAM 量产</div>
+              <div class="tl-sub">富士通 Fujitsu / RAMXEED</div>
+            </button>
+            <button class="tl-node" data-idx="3">
+              <div class="tl-year">2011</div>
+              <div class="tl-title">氧化铪铁电性突破</div>
+              <div class="tl-sub">Böscke et al. · APL</div>
+            </button>
+            <button class="tl-node" data-idx="4">
+              <div class="tl-year">2023</div>
+              <div class="tl-title">BEOL HZO 1T1C 阵列</div>
+              <div class="tl-sub">Xiao 等 · Sci. China / Sony IEDM</div>
+            </button>
+          </div>
+
+          <div class="grid-2-asym-rev">
+            <div class="photo-frame" id="timelineVisualWrap" style="height:365px;">
+              <!-- Dynamically switches per milestone (1921 photo / 1989-2023 bespoke SVG) -->
+            </div>
+
+            <div class="card card-highlight" id="timelineDetailCard" style="justify-content:space-between;">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Interactive P-E Hysteresis Loop -->
+      <section class="slide" data-title="物理机制：交互式电滞回线实验室">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">03 / 交互物理实验室 · P-E 电滞回线</div>
+              <h2 class="slide-title">断电以后，铁电薄膜为什么还记得极化方向？</h2>
+            </div>
+            <span class="tag cyan">可交互仿真 · 拖动电场滑块</span>
+          </div>
+
+          <div class="grid-2-asym">
+            <div class="lab-canvas-wrap">
+              <canvas id="peCanvas" width="480" height="340"></canvas>
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">
+                参考：Valasek (1921) &amp; Ou et al., <em>Materials</em> 2020 图 3(b) 典型 P-E 电滞回线
+              </div>
+            </div>
+
+            <div class="card" style="justify-content:space-between;">
+              <div class="slider-wrap">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; font-size:14px;">外加电场强度 <span style="font-family:var(--font-mono); color:var(--accent-cyan);">E</span></span>
+                  <span id="eFieldReadout" style="font-family:var(--font-mono); font-size:15px; color:#fcd34d;">0.00 MV/cm (撤去电场)</span>
+                </div>
+                <input type="range" id="eFieldSlider" min="-100" max="100" value="0" />
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                  <button class="btn" id="btnPulsePos">+E 写入 (态 1)</button>
+                  <button class="btn btn-gold" id="btnZeroField">撤去电场 (E=0)</button>
+                  <button class="btn" id="btnPulseNeg">-E 写入 (态 0)</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                  <span>微观电畴 / 晶胞偶极子方向</span>
+                  <strong id="bitStateLabel" style="font-family:var(--font-mono); color:var(--accent-mint-bright);">剩余极化 +Pr → 存“1”</strong>
+                </div>
+                <div class="dipole-grid" id="dipoleGrid"></div>
+              </div>
+
+              <div style="font-size:13px; color:var(--text-muted); line-height:1.55; background:rgba(255,255,255,0.03); padding:10px 12px; border-radius:10px;">
+                💡 <strong>关键直觉：</strong>撤去外电场（<code style="color:#fcd34d;">E = 0</code>）后，曲线并不回到原点，而是停在纵轴两个截然不同的<strong>剩余极化（+Pᵣ / -Pᵣ）</strong>上。<br />
+                注：「铁电 (Ferroelectric)」得名于电滞回线与铁磁滞回线的数学相似性，<strong>器件本身并不含铁</strong>（常见为 PZT、SBT 或 HZO）。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 1T1C Destructive Read Simulator -->
+      <section class="slide" data-title="电路原理：1T1C 破坏性读出模拟器">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">04 / 交互电路仿真 · 1T-1C 存储单元</div>
+              <h2 class="slide-title">为什么读出 1 位数据，芯片还要偷偷再写回去？</h2>
+            </div>
+            <span class="tag">Sheikholeslami &amp; Gulak, Proc. IEEE 2000</span>
+          </div>
+
+          <div class="grid-2-asym">
+            <div class="circuit-svg-box" id="circuitSvgWrap">
+              <!-- Interactive SVG rendered by JS -->
+            </div>
+
+            <div class="card" style="justify-content:space-between;">
+              <div>
+                <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">1. 选择铁电电容初始存储的逻辑值：</div>
+                <div style="display:flex; gap:10px;">
+                  <button class="btn btn-primary" id="btnInit1" style="flex:1;">初始存 “1” (未翻转态)</button>
+                  <button class="btn btn-ghost" id="btnInit0" style="flex:1;">初始存 “0” (会翻转态)</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">2. 逐步观察单次读周期（破坏性读出 + 写回）：</div>
+                <div class="step-pills" id="readStepPills">
+                  <button class="step-pill active" data-step="0">① 待机保持</button>
+                  <button class="step-pill" data-step="1">② 读脉冲施加</button>
+                  <button class="step-pill" data-step="2">③ 感测判决</button>
+                  <button class="step-pill" data-step="3">④ 自动写回</button>
+                </div>
+              </div>
+
+              <div class="terminal-preview" id="readStepDesc" style="min-height:115px; font-family:var(--font-sans); color:var(--text-main);">
+                <!-- Dynamic step explanation -->
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12.5px; color:var(--text-muted);">*经典电容式 1T1C 架构，对用户完全透明</span>
+                <button class="btn btn-gold" id="btnAutoRead">▶ 自动演示完整读周期</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Memory Comparison & Byte-Level Granularity -->
+      <section class="slide" data-title="横向对比：为什么还需要 FRAM？">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">05 / 底层操作粒度对比</div>
+              <h2 class="slide-title">同样要存数据，为什么还需要 <span style="color:var(--accent-mint-bright);">FRAM</span>？</h2>
+            </div>
+            <button class="btn btn-primary" id="btnSimulateByteUpdate">⚡ 模拟：仅修改 1 个字节</button>
+          </div>
+
+          <div class="card" style="padding:0; overflow:hidden;">
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>存储器类型</th>
+                  <th>掉电保留</th>
+                  <th>数据更新方式与底层开销</th>
+                  <th>擦写寿命</th>
+                  <th>典型场景</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>DRAM</strong></td>
+                  <td><span class="tag rose">否 (易失)</span></td>
+                  <td>电容持续漏电，需周期性刷新（ms 级）</td>
+                  <td>无限</td>
+                  <td>CPU 主存 / 运行内存</td>
+                </tr>
+                <tr>
+                  <td><strong>NAND 闪存</strong></td>
+                  <td><span class="tag">是</span></td>
+                  <td>按页 (Page) 编程，改写前必须<strong>按块 (Block) 擦除</strong></td>
+                  <td>10³ ~ 10⁵</td>
+                  <td>SSD、普通 U 盘、照片视频</td>
+                </tr>
+                <tr class="row-fram">
+                  <td><strong>串行 FRAM</strong></td>
+                  <td><span class="tag">是</span></td>
+                  <td><strong>直接原位覆盖单个字节</strong>，无块擦除等待</td>
+                  <td><strong style="color:#fcd34d;">10¹² ~ 10¹⁴</strong></td>
+                  <td>高频计数器、电表、黑匣子</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="granularity-grid" id="granularityGrid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: HZO & BEOL Frontier -->
+      <section class="slide" data-title="前沿突破：HZO 薄膜与 BEOL 阵列">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">06 / 从实验室薄膜到先进 CMOS 集成</div>
+              <h2 class="slide-title">现代 FRAM 的复兴：<span style="color:var(--accent-cyan);">HfO₂ / HZO</span> 与 BEOL 阵列</h2>
+            </div>
+            <span class="tag cyan">Böscke 2011 · Xiao 2023 · Sony IEDM 2023</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">🔬 为什么 2011 年改变了整个行业？</div>
+              <p style="font-size:14px; color:#cbd5e1; line-height:1.65;">
+                传统钙钛矿铁电材料（如 <strong>PZT</strong>、<strong>SBT</strong>）含有铅/铋等元素，高温退火工艺与标准 CMOS 产线严重冲突，难以继续微缩。
+              </p>
+              <div style="padding:12px 14px; border-radius:12px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.28); font-size:13.5px; line-height:1.6;">
+                <strong>2011 年 Böscke 等 (<em>Appl. Phys. Lett.</em>)：</strong><br />
+                在掺硅氧化铪（<code style="color:#7dd3fc;">Si:HfO₂</code>）超薄膜中观测到稳定的非中心对称正交相（<code style="color:#7dd3fc;">Pca2₁</code>）铁电性——而 <code style="color:#7dd3fc;">HfO₂</code> 本来就是先进制程晶圆厂里标配的 High-κ 栅介质！
+              </div>
+              <p style="font-size:13px; color:var(--text-muted); line-height:1.55;">
+                从此，铁电存储器无需特殊污染工艺即可直接做进 <strong>BEOL（后段金属互连层）</strong>，实现逻辑芯片上方的 3D 嵌入式非易失存储。
+              </p>
+            </div>
+
+            <div class="card card-highlight">
+              <div class="card-title">📊 代表性阵列论文实测指标</div>
+              <div style="font-size:13px; color:var(--text-muted);">
+                <strong>Xiao 等 (2023, <em>Sci. China Inf. Sci.</em>)</strong>：130 nm 节点 M6/M7 金属层间集成 20 nm <code style="color:var(--accent-mint-bright);">TaN/Hf₀.₅Zr₀.₅O₂/TaN</code> <strong>16-kbit</strong> 1T-1C 阵列。
+              </div>
+              <div class="metric-row">
+                <div class="metric-card">
+                  <div class="metric-num">&gt;10⁹</div>
+                  <div class="kpi-label">阵列级读写耐久 (单电容 &gt;10¹¹)</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-num">~30 ns</div>
+                  <div class="kpi-label">单电容极化翻转时间</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-num">1.8 V</div>
+                  <div class="kpi-label">位线判决参考电压</div>
+                </div>
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:rgba(52,211,153,0.08); border:1px solid var(--border-subtle); font-size:12.5px; line-height:1.55;">
+                <div>• <strong>感测窗口：</strong>位线电压清晰分为 <code>0.5–0.8 V</code> 与 <code>2.5–2.95 V</code> 两个区间。</div>
+                <div>• <strong>产业界最新进展 (Sony, IEDM 2023)：</strong>基于 3D 圆柱形 HZO 电容的 <strong>1 Mb 1T1C FeRAM</strong>，在 1.8–2.4 V 下达成 <strong>10¹¹ 次循环耐久</strong>与 <strong>85 °C 下 10 年数据保持</strong>。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card card-highlight" style="padding:12px 15px; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:13.5px; color:var(--accent-mint-bright);">1T-1C FeRAM (电容型 · 主流商用)</strong>
+                <span class="tag">本次 U 盘路线</span>
+              </div>
+              <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+                读写分离路径明确，循环寿命极高（10¹¹~10¹⁴），破坏性读出需自动写回，微缩受电容面积制约。
+              </div>
+            </div>
+            <div class="card" style="padding:12px 15px; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:13.5px; color:var(--accent-cyan);">1T FeFET (栅极铁电晶体管)</strong>
+                <span class="tag cyan">非破坏性读出</span>
+              </div>
+              <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+                将 HZO 直接做进晶体管栅叠层调节阈值电压 Vth；单元面积极小、非破坏读出，但界面层俘获制约寿命（~10⁵~10⁹）。
+              </div>
+            </div>
+            <div class="card" style="padding:12px 15px; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:13.5px; color:#fcd34d;">FTJ (铁电隧道结)</strong>
+                <span class="tag gold">存算一体前沿</span>
+              </div>
+              <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+                超薄铁电势垒（2–4 nm）利用极化翻转调制量子隧穿电阻（TER），功耗极低且天然适合模拟突触权重。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: Applications & Endurance Calculator -->
+      <section class="slide" data-title="实际应用：为什么电表偏爱 FRAM？">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">07 / 商业形态与场景算账</div>
+              <h2 class="slide-title">商业落地：外接芯片 vs 片上集成，以及智能电表</h2>
+            </div>
+            <span class="tag gold">交互式寿命计算器</span>
+          </div>
+
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-title">🧮 智能电表 / 工业记录仪寿命算账</div>
+              <div class="grid-2" style="gap:12px;">
+                <div class="slider-wrap">
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+                    <span>每秒写入次数</span>
+                    <strong id="freqVal" style="font-family:var(--font-mono); color:var(--accent-mint-bright);">1 次/秒</strong>
+                  </div>
+                  <input type="range" id="freqSlider" min="1" max="10" value="1" />
+                </div>
+                <div class="slider-wrap">
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+                    <span>连续运行时长</span>
+                    <strong id="yearsVal" style="font-family:var(--font-mono); color:var(--accent-mint-bright);">1 天</strong>
+                  </div>
+                  <input type="range" id="yearsSlider" min="0" max="11" value="2" />
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-ghost" onclick="setDurationPreset(0)" style="padding:4px 10px; font-size:11.5px;">1 小时 (全存活)</button>
+                <button class="btn btn-ghost" onclick="setDurationPreset(3)" style="padding:4px 10px; font-size:11.5px;">2 天 (NOR 写穿)</button>
+                <button class="btn btn-ghost" onclick="setDurationPreset(5)" style="padding:4px 10px; font-size:11.5px;">15 天 (EEPROM 写穿)</button>
+                <button class="btn btn-ghost" onclick="setDurationPreset(6)" style="padding:4px 10px; font-size:11.5px;">1 个月</button>
+                <button class="btn btn-gold" onclick="setDurationPreset(11)" style="padding:4px 10px; font-size:11.5px;">10 年电表基准</button>
+              </div>
+
+              <div style="padding:12px 14px; border-radius:12px; background:#040d0a; border:1px solid var(--border-strong); display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px; color:var(--text-muted);">同一组字节累计改写次数：</span>
+                <strong id="totalWritesText" style="font-family:var(--font-mono); font-size:22px; color:#fcd34d;">315,360,000 次 (约 3.15 亿)</strong>
+              </div>
+
+              <div class="bar-compare-list" id="enduranceBars">
+                <!-- Rendered by JS -->
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:auto;">
+                <div style="padding:9px 11px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); font-size:12px;">
+                  <strong style="color:var(--accent-mint-bright);">独立串行芯片</strong><br />
+                  RAMXEED <code>MB85RC64V</code><br />I²C 外接 8 KiB（本次 U 盘路线）
+                </div>
+                <div style="padding:9px 11px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); font-size:12px;">
+                  <strong style="color:var(--accent-cyan);">片上集成 MCU</strong><br />
+                  TI <code>MSP430FR5969</code><br />片内集成 64 KB FRAM + 2 KB SRAM
+                </div>
+              </div>
+            </div>
+
+            <div class="photo-frame" style="height:445px;">
+              <img src="assets/smart_meter.png" alt="智能电表应用场景" />
+              <div class="photo-caption">
+                <span>需要秒级掉电保存累计读数的智能电表</span>
+                <span class="tag">Aliva Sahoo · CC BY-SA 4.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: Hardware Teardown & Demo Verification -->
+      <section class="slide" data-title="实物揭晓：复刻板解剖与掉电验证">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">08 / 回到实物与现场实验闭环</div>
+              <h2 class="slide-title">这只复刻 U 盘的硬件架构、容量之谜与掉电核对</h2>
+            </div>
+            <span class="tag">CH331A + I²C FRAM</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">🔍 硬件拆解：电路链路与容量之谜</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border-radius:10px; background:#040d0a; border:1px solid var(--border-subtle); font-family:var(--font-mono); font-size:11.5px; text-align:center;">
+                <span style="padding:4px 8px; border-radius:6px; background:rgba(245,158,11,0.14); color:#fcd34d;">USB 金手指</span>
+                <span style="color:var(--text-dim);">→</span>
+                <span style="padding:4px 8px; border-radius:6px; background:rgba(56,189,248,0.14); color:#7dd3fc;">CH331A 主控 (12MHz)</span>
+                <span style="color:var(--text-dim);">⇄</span>
+                <span style="padding:4px 8px; border-radius:6px; background:rgba(52,211,153,0.14); color:#6ee7b7;">I²C FRAM (RC64V/256V)</span>
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="photo-frame" style="height:178px;">
+                  <img src="assets/replicated_full.png" alt="小组复刻 PCB 全貌" />
+                  <div class="photo-caption" style="font-size:11px;"><span>复刻板全貌：CH331A + FRAM + 按键</span></div>
+                </div>
+                <div class="photo-frame" style="height:178px;">
+                  <img src="assets/replicated_rc64v.png" alt="RC64V 芯片特写" />
+                  <div class="photo-caption" style="font-size:11px;"><span>芯片特写丝印：RC64V E25228</span></div>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" id="btnCap64" style="flex:1; font-size:12px;">实焊芯片：RC64V (物理 8 KB)</button>
+                <button class="btn btn-ghost" id="btnCap256" style="flex:1; font-size:12px;">为什么 Windows 显示 30 KB？</button>
+              </div>
+              <div class="terminal-preview" id="capDetectiveBox" style="font-family:var(--font-sans); font-size:13px; color:var(--text-main);">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+
+            <div class="card card-highlight" style="justify-content:space-between;">
+              <div>
+                <div class="card-title">🔌 现场核对：插回 U 盘，刚才的数字还在吗？</div>
+                <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6; margin-top:6px;">
+                  请将放在讲台上的 FRAM U 盘重新插回电脑，从盘符根目录打开 <code>DEMO.TXT</code>，并点击下方按钮揭晓开场记录：
+                </p>
+              </div>
+
+              <div style="padding:20px; border-radius:14px; background:#040d0a; border:1px solid var(--border-strong); text-align:center;">
+                <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">开场同学报出的原数字（网页黑板记录）</div>
+                <div id="revealDemoNumber" style="font-family:var(--font-mono); font-size:44px; font-weight:800; color:#fcd34d; letter-spacing:0.1em;">
+                  ••
+                </div>
+                <button class="btn btn-gold" id="btnRevealDemo" style="margin-top:10px;">👁 点击揭晓核对</button>
+              </div>
+
+              <div style="padding:10px 13px; border-radius:10px; background:rgba(251,113,133,0.08); border:1px solid rgba(251,113,133,0.28); font-size:12.5px; line-height:1.55;">
+                <strong>严谨的科学结论：</strong>如果数字一致，说明数据在断电后完整保留；但这<strong>不足以区分 FRAM 与普通闪存 U 盘</strong>——FRAM 真正的不可替代性在于前面算过的<strong>上亿次高频原位改写</strong>。
+              </div>
+
+              <div style="padding:10px 13px; border-radius:10px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.35); font-size:12.5px; line-height:1.55;">
+                <strong style="color:#fcd34d;">💡 谁会先挂？主控往往比 FRAM 先坏！</strong><br />
+                USB 金手指插拔寿命约数千次，板载 <code>CH331A</code> 主控与焊点的实际服役寿命也远短于 FRAM 芯片（<code>≥10¹²</code> 次擦写）。<strong>哪怕以后 U 盘主控老化坏了，把右边这颗 8 脚 FRAM 芯片吹下来读，里面的数据照样完好无损！</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: The 8 KB Question Reveal -> AI Era Red Packet -->
+      <section class="slide" data-title="终极回答：8 KB 到底能干嘛？">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">09 / 回答开场悬念 · 引出压轴彩蛋</div>
+              <h2 class="slide-title">回到最初的灵魂一问：这只有 <span style="color:#fcd34d; font-family:var(--font-mono);">8 KB</span>（卷显 30 KB）到底能干嘛？</h2>
+            </div>
+            <button class="btn btn-gold" id="btnRevealAllAnswers">✨ 一键揭晓两个答案</button>
+          </div>
+
+          <div class="grid-2">
+            <!-- Answer 1 -->
+            <div class="reveal-card mint-theme" id="revealCard1" onclick="toggleRevealCard('revealCard1')">
+              <div class="reveal-cover" style="margin:auto; text-align:center;">
+                <div style="font-size:42px; margin-bottom:10px;">📜</div>
+                <div style="font-size:20px; font-weight:700; color:var(--accent-mint-bright);">答案一 · 点击翻牌</div>
+                <div style="font-size:13px; color:var(--text-muted); margin-top:6px;">既能断电保存十几年，又刚好够写几千字…</div>
+              </div>
+              <div class="reveal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="tag">答案 01 · 极客冷幽默</span>
+                  <span style="font-size:24px;">📜</span>
+                </div>
+                <h3 style="font-size:24px; color:var(--accent-mint-bright);">写写「遗书」（传家级纯文本）</h3>
+                <p style="font-size:14px; color:#cbd5e1; line-height:1.65;">
+                  实打实的 8 KB 足够写下约 <strong>2,700~4,000 个汉字</strong>，言简意赅完全够用；而且 FRAM 抗辐射、耐宽温、寿命甚至比 U 盘主控芯片还长——<strong>哪怕主控挂了，拆下存储芯片数据都还在</strong>。
+                </p>
+                <div style="font-size:12.5px; color:var(--text-muted); margin-top:auto;">
+                  *当然，今天在课堂上我们准备了一个更有温度、也更硬核的用法 👇
+                </div>
+              </div>
+            </div>
+
+            <!-- Answer 2 -->
+            <div class="reveal-card gold-theme" id="revealCard2" onclick="toggleRevealCard('revealCard2')">
+              <div class="reveal-cover" style="margin:auto; text-align:center;">
+                <div style="font-size:42px; margin-bottom:10px;">🧧</div>
+                <div style="font-size:20px; font-weight:700; color:#fcd34d;">答案二 · 点击翻牌（重头戏）</div>
+                <div style="font-size:13px; color:var(--text-muted); margin-top:6px;">如果里面只放几十个字节，什么文件最值钱？</div>
+              </div>
+              <div class="reveal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="tag gold">答案 02 · AI 时代的红包</span>
+                  <span style="font-size:24px;">🧧</span>
+                </div>
+                <h3 style="font-size:24px; color:#fde68a;">塞一个 5 块钱的 API 密钥！</h3>
+                <p style="font-size:14px; color:#e2e8f0; line-height:1.65;">
+                  在 AI 时代，最有价值的存储内容不是照片和视频，而是一串只有几十字节的 <code>sk-...</code> <strong>大模型 API Key</strong>！今天这只 <strong>8 KB FRAM 铁电 U 盘本体 + 5 元 API 额度</strong>，就是送给现场同学的「AI 时代红包」。
+                </p>
+                <div class="terminal-preview" style="border-color:rgba(245,158,11,0.45); color:#fde68a; font-size:12.5px;">
+                  I:\&gt; cat AI_REDPACKET.txt<br />
+                  TOKEN = sk-fram-gift-•••••••••••••••• (内含 ¥5.00 额度，现场抽中即连盘带 Key 带走！)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:14px; margin-top:4px;">
+            <button class="btn btn-ghost" onclick="goToSlide(10)">先看核心参考论文 →</button>
+            <button class="btn btn-gold" onclick="goToSlide(11)">直接进入现场大抽奖 🎲</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: Academic Papers & Open Source -->
+      <section class="slide" data-title="参考文献：7 篇核心论文与开源致谢">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">10 / 学术溯源与开源致谢</div>
+              <h2 class="slide-title">从铁电现象到先进阵列的 7 篇核心论文</h2>
+            </div>
+            <div class="filter-pills" id="paperFilters">
+              <button class="btn btn-primary" data-filter="all" style="padding:6px 12px; font-size:12px;">全部 (7)</button>
+              <button class="btn btn-ghost" data-filter="origin" style="padding:6px 12px; font-size:12px;">物理起源</button>
+              <button class="btn btn-ghost" data-filter="circuit" style="padding:6px 12px; font-size:12px;">电路架构</button>
+              <button class="btn btn-ghost" data-filter="hzo" style="padding:6px 12px; font-size:12px;">HZO 前沿阵列</button>
+            </div>
+          </div>
+
+          <div class="papers-grid" id="papersGrid">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="card" style="padding:12px 16px; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:13px; color:var(--text-muted);">
+              🔧 <strong>硬件复刻开源来源：</strong>大尾巴《FRAM 铁电 U 盘》（立创开源硬件平台 OSHWHub）· 主控 CH331A · 数据手册参考 RAMXEED MB85RC64V &amp; TI MSP430FR5969
+            </div>
+            <a class="btn btn-ghost" href="https://oshwhub.com/dedeyideyidede/project_oqimtkkh" target="_blank" rel="noopener" style="font-size:12px; padding:6px 12px; text-decoration:none;">
+              打开 OSHWHub 原工程 ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: Classroom Lucky Draw -->
+      <section class="slide" data-title="课堂抽奖：FRAM 铁电 U 盘 + 5 元 API 红包">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">11 / 压轴互动 · AI 时代的铁电红包</div>
+              <h2 class="slide-title">现场抽奖：<span style="color:#fcd34d;">FRAM 铁电 U 盘本体 + 5 元 API 密钥</span></h2>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-ghost" id="btnEditRoster">✏️ 核对/编辑名单</button>
+              <button class="btn btn-ghost" id="btnResetLottery">↺ 重置状态</button>
+            </div>
+          </div>
+
+          <div class="lottery-layout">
+            <!-- Left: Draw Stage -->
+            <div class="lottery-stage">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="tag gold">🧧 奖品：自焊铁电 U 盘 × 1 + ¥5 API 密钥</span>
+                <span class="tag" id="poolCountTag">候选池：24 人</span>
+              </div>
+
+              <div class="slot-display">
+                <div style="font-size:12px; font-family:var(--font-mono); color:var(--accent-mint); letter-spacing:0.12em; margin-bottom:6px;">
+                  LUCKY WINNER // 24-CLASS ROSTER
+                </div>
+                <div class="slot-name" id="slotName">准备抽奖</div>
+                <div class="slot-sub" id="slotSub">点击下方按钮（或按回车）抽取今日幸运同学</div>
+              </div>
+
+              <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+                <button class="btn btn-gold" id="btnStartDraw" style="font-size:16px; padding:12px 30px; border-radius:999px;">
+                  🎲 开始滚动抽奖
+                </button>
+              </div>
+
+              <div style="font-size:12px; color:var(--text-muted);">
+                🔒 安全提示：真实 API 密钥存放于实体 U 盘中，请勿在投屏画面展示明文密钥；中奖同学请课后/下台领取实物 U 盘。
+              </div>
+            </div>
+
+            <!-- Right: Class Roster -->
+            <div class="card" style="justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <div class="card-title">👥 本次课程群名单（点击可临时排除/恢复）</div>
+                </div>
+                <div class="roster-grid" id="rosterGrid">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:12px; color:var(--text-muted); gap:8px; flex-wrap:wrap;">
+                <span>点击姓名可置灰排除</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-ghost" id="btnExcludeTeam" style="padding:5px 10px; font-size:11.5px;">排除本组 4 人</button>
+                  <button class="btn btn-ghost" id="btnRestoreAll" style="padding:5px 10px; font-size:11.5px;">全部恢复参抽</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Bar -->
+    <footer class="bottom-bar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="icon-btn" id="btnPrev">← 上一页</button>
+        <span id="slideCounter" style="font-family:var(--font-mono); font-size:12.5px; color:var(--text-main);">01 / 12</span>
+        <button class="icon-btn" id="btnNext">下一页 →</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:8.33%;"></div>
+      </div>
+
+      <div id="slideTitleFoot" style="font-size:12px; color:var(--text-muted);">封面：铁电存储器 FRAM</div>
+    </footer>
+  </div>
+
+  <!-- Presenter Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:13px; color:var(--accent-mint-bright);">📝 演讲者提词器 (当前页)</strong>
+      <button class="icon-btn" id="btnCloseNotes" style="padding:3px 8px;">✕</button>
+    </div>
+    <p id="notesBody" style="font-size:13px; color:#cbd5e1; line-height:1.6;"></p>
+  </aside>
+
+  <!-- Slide Overview Modal -->
+  <div class="modal-backdrop" id="overviewModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:18px;">幻灯片总览（点击快速跳转）</h3>
+        <button class="icon-btn" id="btnCloseOverview">✕ 关闭</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- Edit Roster Modal -->
+  <div class="modal-backdrop" id="rosterModal">
+    <div class="modal-box" style="width:min(560px, 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:18px;">核对 / 编辑抽奖名单</h3>
+        <button class="icon-btn" id="btnCloseRoster">✕ 关闭</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+        已根据课程群截图预置 24 位同学名单（每行一位）。因原截图分辨率较小，如个别同音/形近字需微调，可直接在此修改并保存（自动记住到浏览器本地）：
+      </p>
+      <textarea id="rosterTextarea" class="roster-textarea"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-ghost" id="btnResetRosterDefault">恢复初始 24 人</button>
+        <button class="btn btn-primary" id="btnSaveRoster">保存名单并更新</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
